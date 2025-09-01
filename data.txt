@@ -1,0 +1,266 @@
+// ==================== PROBLEM 1: SUM OF DISTINCT ELEMENTS ====================
+
+ALGORITHM DistinctElementsSum
+{
+    Purpose: Find the sum of all distinct elements from two sets
+    Input: Two arrays representing sets
+    Output: Sum of elements present in only one set (not in both)
+}
+
+VAR
+    set1 : ARRAY[1..MAX1] OF INTEGER;    // First set
+    set2 : ARRAY[1..MAX2] OF INTEGER;    // Second set
+    size1, size2 : INTEGER;              // Sizes of the sets
+    sum : INTEGER;                       // Sum of distinct elements
+    i, j : INTEGER;                      // Loop counters
+    found : BOOLEAN;                     // Flag to check if element exists
+
+BEGIN
+    // Input the sets
+    WRITE("Enter size of first set: ");
+    READ(size1);
+    WRITE("Enter elements of first set: ");
+    FOR i := 1 TO size1 DO
+        READ(set1[i]);
+    END_FOR;
+    
+    WRITE("Enter size of second set: ");
+    READ(size2);
+    WRITE("Enter elements of second set: ");
+    FOR i := 1 TO size2 DO
+        READ(set2[i]);
+    END_FOR;
+    
+    // Initialize sum
+    sum := 0;
+    
+    // Check each element of set1 against set2
+    FOR i := 1 TO size1 DO
+        found := FALSE;
+        
+        // Search for set1[i] in set2
+        FOR j := 1 TO size2 DO
+            IF (set1[i] = set2[j]) THEN
+                found := TRUE;
+                BREAK;  // Exit inner loop if found
+            END_IF;
+        END_FOR;
+        
+        // If element not found in set2, add to sum
+        IF (found = FALSE) THEN
+            sum := sum + set1[i];
+        END_IF;
+    END_FOR;
+    
+    // Check each element of set2 against set1
+    FOR i := 1 TO size2 DO
+        found := FALSE;
+        
+        // Search for set2[i] in set1
+        FOR j := 1 TO size1 DO
+            IF (set2[i] = set1[j]) THEN
+                found := TRUE;
+                BREAK;  // Exit inner loop if found
+            END_IF;
+        END_FOR;
+        
+        // If element not found in set1, add to sum
+        IF (found = FALSE) THEN
+            sum := sum + set2[i];
+        END_IF;
+    END_FOR;
+    
+    // Output result
+    WRITE("Sum of distinct elements: ", sum);
+    
+END.
+
+{
+    EXAMPLE TRACE:
+    Set1: [3, 1, 7, 9]
+    Set2: [2, 4, 1, 9, 3]
+    
+    Check Set1 elements:
+    - 3: found in Set2 → skip
+    - 1: found in Set2 → skip  
+    - 7: NOT found in Set2 → add to sum (sum = 7)
+    - 9: found in Set2 → skip
+    
+    Check Set2 elements:
+    - 2: NOT found in Set1 → add to sum (sum = 7 + 2 = 9)
+    - 4: NOT found in Set1 → add to sum (sum = 9 + 4 = 13)
+    - 1: found in Set1 → skip
+    - 9: found in Set1 → skip
+    - 3: found in Set1 → skip
+    
+    Output: 13
+}
+
+// ==================== PROBLEM 2: DOT PRODUCT & ORTHOGONAL VECTORS ====================
+
+// Part 1: Dot Product Procedure
+PROCEDURE dot_product(v1: ARRAY OF REAL; v2: ARRAY OF REAL; n: INTEGER; VAR ps: REAL)
+{
+    Purpose: Calculate dot product of two vectors
+    Parameters: 
+    - v1, v2: input vectors (passed by value)
+    - n: dimension of vectors (passed by value)  
+    - ps: result dot product (passed by reference)
+}
+VAR
+    i : INTEGER;
+BEGIN
+    ps := 0.0;
+    FOR i := 1 TO n DO
+        ps := ps + (v1[i] * v2[i]);
+    END_FOR;
+END_PROCEDURE;
+
+// Part 2: Main Algorithm using Procedure
+ALGORITHM OrthogonalVectorsProcedure
+{
+    Purpose: Check if n pairs of vectors are orthogonal using dot_product procedure
+}
+
+VAR
+    n_pairs : INTEGER;                    // Number of vector pairs
+    dimension : INTEGER;                  // Dimension of vectors
+    v1, v2 : ARRAY[1..MAX_DIM] OF REAL;  // Vector arrays
+    dot_result : REAL;                   // Dot product result
+    i, j : INTEGER;                      // Loop counters
+
+BEGIN
+    WRITE("Enter number of vector pairs to check: ");
+    READ(n_pairs);
+    
+    WRITE("Enter dimension of vectors: ");
+    READ(dimension);
+    
+    FOR i := 1 TO n_pairs DO
+        WRITE("=== Pair ", i, " ===");
+        
+        // Input first vector
+        WRITE("Enter elements of vector 1: ");
+        FOR j := 1 TO dimension DO
+            READ(v1[j]);
+        END_FOR;
+        
+        // Input second vector
+        WRITE("Enter elements of vector 2: ");
+        FOR j := 1 TO dimension DO
+            read(v2[j]);
+        END_FOR;
+        
+        // Call dot_product procedure
+        CALL dot_product(v1, v2, dimension, dot_result);
+        
+        // Check if orthogonal (dot product = 0)
+        IF (dot_result = 0.0) THEN
+            WRITE("Vectors are ORTHOGONAL");
+        ELSE
+            WRITE("Vectors are NOT orthogonal");
+            WRITE("Dot product = ", dot_result);
+        END_IF;
+    END_FOR;
+    
+END.
+
+// Part 3: Dot Product Function (Alternative Implementation)
+FUNCTION dot_product_func(v1: ARRAY OF REAL; v2: ARRAY OF REAL; n: INTEGER) : REAL
+{
+    Purpose: Calculate dot product of two vectors and return result
+    Parameters: 
+    - v1, v2: input vectors (passed by value)
+    - n: dimension of vectors (passed by value)
+    Returns: dot product as REAL value
+}
+VAR
+    i : INTEGER;
+    result : REAL;
+BEGIN
+    result := 0.0;
+    FOR i := 1 TO n DO
+        result := result + (v1[i] * v2[i]);
+    END_FOR;
+    
+    RETURN result;
+END_FUNCTION;
+
+// Part 3: Main Algorithm using Function
+ALGORITHM OrthogonalVectorsFunction
+{
+    Purpose: Check if n pairs of vectors are orthogonal using dot_product function
+}
+
+VAR
+    n_pairs : INTEGER;                    // Number of vector pairs
+    dimension : INTEGER;                  // Dimension of vectors
+    v1, v2 : ARRAY[1..MAX_DIM] OF REAL;  // Vector arrays
+    dot_result : REAL;                   // Dot product result
+    i, j : INTEGER;                      // Loop counters
+
+BEGIN
+    WRITE("Enter number of vector pairs to check: ");
+    READ(n_pairs);
+    
+    WRITE("Enter dimension of vectors: ");
+    READ(dimension);
+    
+    FOR i := 1 TO n_pairs DO
+        WRITE("=== Pair ", i, " ===");
+        
+        // Input first vector
+        WRITE("Enter elements of vector 1: ");
+        FOR j := 1 TO dimension DO
+            read(v1[j]);
+        END_FOR;
+        
+        // Input second vector
+        WRITE("Enter elements of vector 2: ");
+        FOR j := 1 TO dimension DO
+            read(v2[j]);
+        END_FOR;
+        
+        // Call dot_product function
+        dot_result := dot_product_func(v1, v2, dimension);
+        
+        // Check if orthogonal (dot product = 0)
+        IF (dot_result = 0.0) THEN
+            WRITE("Vectors are ORTHOGONAL");
+        ELSE
+            WRITE("Vectors are NOT orthogonal");
+            WRITE("Dot product = ", dot_result);
+        END_IF;
+    END_FOR;
+    
+END.
+
+{
+    EXAMPLE FOR PROBLEM 2:
+    
+    Vector 1: [3, 4, 0]
+    Vector 2: [4, -3, 0]
+    
+    Dot Product = (3×4) + (4×(-3)) + (0×0) = 12 - 12 + 0 = 0
+    Result: Vectors are ORTHOGONAL
+    
+    Vector 1: [1, 2, 3]  
+    Vector 2: [2, 1, 1]
+    
+    Dot Product = (1×2) + (2×1) + (3×1) = 2 + 2 + 3 = 7
+    Result: Vectors are NOT orthogonal
+}
+
+{
+    KEY DIFFERENCES BETWEEN PROCEDURE AND FUNCTION:
+    
+    PROCEDURE:
+    - Uses VAR parameter to return result
+    - Called with CALL statement
+    - Can modify multiple parameters
+    
+    FUNCTION:
+    - Returns result directly
+    - Called in expressions (assignment)
+    - Returns single value only
+}
